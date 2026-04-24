@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+venv/
+.venv/
+*.db
+*.sqlite
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Env
+.env
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads (en local — en prod c'est un volume Docker)
+backend/uploads/**/*
+!backend/uploads/**/.gitkeep
+
+# Backups
+backups/
+
+# Logs
+*.log

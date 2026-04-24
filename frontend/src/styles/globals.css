@@ -1,0 +1,141 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  background: #F8F9FA;
+  color: #0A0A0A;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Cards style officiel TalentLab */
+.tl-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 22px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.tl-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+.tl-card-square {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.tl-emoji-32 { font-size: 32px; line-height: 1; }
+.tl-emoji-42 { font-size: 42px; line-height: 1; }
+.tl-emoji-56 { font-size: 56px; line-height: 1; }
+
+.tl-btn-primary {
+  background: #0A0A0A;
+  color: #FFFFFF;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.15s;
+}
+.tl-btn-primary:hover { background: #1F2937; }
+
+.tl-btn-outline {
+  background: transparent;
+  color: #0A0A0A;
+  border: 1px solid #E5E7EB;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.tl-btn-outline:hover { background: #F3F4F6; }
+
+.tl-btn-accent {
+  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+  color: #FFFFFF;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18),
+              0 1px 2px rgba(37, 99, 235, 0.3),
+              0 4px 14px rgba(37, 99, 235, 0.25);
+}
+.tl-btn-accent:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25),
+              0 2px 6px rgba(37, 99, 235, 0.35),
+              0 8px 20px rgba(37, 99, 235, 0.3);
+  filter: brightness(1.05);
+}
+
+/* Premium polish — boutons noir gradient + highlight interne */
+.tl-btn-primary {
+  background: linear-gradient(180deg, #1F2937 0%, #0A0A0A 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08),
+              0 1px 2px rgba(0, 0, 0, 0.2),
+              0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.tl-btn-primary:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12),
+              0 2px 4px rgba(0, 0, 0, 0.2),
+              0 8px 20px rgba(0, 0, 0, 0.12);
+  filter: brightness(1.1);
+}
+
+/* Cards ombres multi-layer (Stripe-style) */
+.tl-card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+/* Card interactive : hover lift + glow bleu */
+.tl-card-hover {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.25s ease,
+              box-shadow 0.25s ease;
+}
+.tl-card-hover:hover {
+  transform: translateY(-4px);
+  border-color: #2563EB;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03),
+              0 4px 8px rgba(0, 0, 0, 0.04),
+              0 12px 24px rgba(37, 99, 235, 0.08);
+}
+
+/* Boutons CTA — micro-interactions */
+.btn-lift {
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease;
+}
+.btn-lift:hover { transform: translateY(-1px); }
+.btn-lift:active { transform: translateY(0) scale(0.98); }
+.btn-lift:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
+
+/* Typo helpers (type Linear / Stripe) */
+.tl-h1 { letter-spacing: -2px; font-weight: 600; line-height: 1.05; }
+.tl-h2 { letter-spacing: -1.2px; font-weight: 600; line-height: 1.15; }
+
+/* Bordure pulsante domaines actifs */
+@keyframes tl-border-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px #10B981, 0 1px 2px rgba(0,0,0,0.02); }
+  50%      { box-shadow: 0 0 0 1.5px #10B981, 0 0 0 4px rgba(16, 185, 129, 0.1), 0 2px 6px rgba(0,0,0,0.04); }
+}
+.domain-active { animation: tl-border-pulse 4s ease-in-out infinite; }
+
+/* Focus visible générique (accessibilité clavier) */
+a:focus-visible, button:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Respect des préférences système */
+@media (prefers-reduced-motion: reduce) {
+  .btn-lift, .tl-card-hover, .domain-active {
+    animation: none !important;
+    transition: none !important;
+  }
+  .btn-lift:hover, .tl-card-hover:hover { transform: none !important; }
+}

@@ -1,0 +1,97 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: talentlab-db
+    environment:
+      POSTGRES_USER: talentlab
+      POSTGRES_PASSWORD: talentlab_pass
+      POSTGRES_DB: talentlab_db
+    # PostgreSQL tuning pour scale (3000+ users / 500+ projets) :
+    #  - max_connections 200 (pool Flask = 120 + marge admin/psql)
+    #  - shared_buffers 256MB  (25% RAM typique 1GB)
+    #  - effective_cache_size 768MB (~75% RAM)
+    #  - work_mem 8MB, maintenance_work_mem 64MB
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - checkpoint_completion_target=0.9
+    volumes:
+      - talentlab_pg:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U talentlab -d talentlab_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: talentlab-redis
+    # 512MB alloués : rate-limit (Flask-Limiter) + cache applicatif + marge.
+    # allkeys-lru : éviction des clés les moins utilisées quand plein.
+    command: redis-server --save 60 1 --maxmemory 512mb --maxmemory-policy allkeys-lru --appendonly no
+    volumes:
+      - talentlab_redis:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: talentlab-backend
+    entrypoint: ["/bin/sh", "/app/entrypoint.sh"]
+    env_file:
+      - ./backend/.env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - talentlab_uploads:/app/uploads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5000/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    build: ./frontend
+    container_name: talentlab-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  nginx:
+    image: nginx:alpine
+    container_name: talentlab-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/talentlab.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+
+volumes:
+  talentlab_pg:
+  talentlab_uploads:
+  talentlab_redis:
